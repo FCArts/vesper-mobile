@@ -46,3 +46,10 @@
 
 .att-open { cursor: pointer; }
 .model-thumb { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 8px; background: var(--base); }
+
+.rv-bar { border-bottom-color: color-mix(in srgb, var(--amber) 13%, var(--line)); background: linear-gradient(180deg, color-mix(in srgb, var(--amber) 5%, transparent), transparent); }
+.rv-kind, .rv-btn, .rv-seg, .rv-pagein, .rv-find, .rv-input, .rv-3dinfo, .rv-selchip { border-radius: 2px; }
+.rv-kind { letter-spacing: .18em; }
+.rv-btn:hover { box-shadow: 0 0 12px -4px color-mix(in srgb, var(--amber) 42%, transparent); }
+.rv-loading { letter-spacing: .22em; color: var(--amber); }
+.rv-ask { border-top-color: color-mix(in srgb, var(--amber) 13%, var(--line)); }

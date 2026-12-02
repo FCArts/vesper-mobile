@@ -83,3 +83,13 @@
 .feat-desc { color: var(--muted); font-size: 13.5px; line-height: 1.45; }
 .feat-try { align-self: flex-start; margin-top: 6px; background: none; border: 1px solid color-mix(in srgb, var(--amber) 35%, var(--line)); color: var(--soft); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; text-align: left; }
 .feat-try:hover { border-color: var(--amber); color: var(--ink); }
+
+.vis { border-radius: 2px; border-color: color-mix(in srgb, var(--amber) 16%, transparent); background: var(--brackets, linear-gradient(transparent, transparent)), color-mix(in srgb, var(--surface) 82%, transparent); }
+.vis .label, .feat-group { letter-spacing: .18em; }
+.plan-phase, .wx-day, .feat-box, .vis-stage, .vis-tab, .feat-try, .phase-num { border-radius: 2px; }
+.vis-tab.on { background: color-mix(in srgb, var(--amber) 16%, transparent); }
+.feat-box { border-color: color-mix(in srgb, var(--amber) 16%, transparent); background: var(--brackets, linear-gradient(transparent, transparent)), color-mix(in srgb, var(--surface) 82%, transparent); }
+.feat-row { border-bottom-color: color-mix(in srgb, var(--amber) 13%, var(--line)); }
+.pc-bar { height: 6px; border-radius: 0; }
+.pc-fill { border-radius: 0; background: var(--amber); -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); }
+.pc-top li { border-bottom-color: color-mix(in srgb, var(--amber) 22%, transparent); }
