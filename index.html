@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.anthropic.com https://generativelanguage.googleapis.com https://api.groq.com https://openrouter.ai https://api.mistral.ai https://api.cerebras.ai https://integrate.api.nvidia.com https://api.sambanova.ai https://kyxvrcheqrrnmqqjgsjd.supabase.co https://api.open-meteo.com https://geocoding-api.open-meteo.com; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; manifest-src 'self'; worker-src 'self'">
+<meta name="theme-color" content="#121010">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VESPER">
+<meta name="referrer" content="no-referrer">
+<title>VESPER</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="life.css">
+<link rel="stylesheet" href="visuals.css">
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+
+<section class="screen setup" id="setup" hidden>
+  <div class="step" data-step="1">
+    <div class="count">1 / 3</div>
+    <div class="center-stack">
+      <span class="orb-slot" data-orb="120" id="orb-setup"></span>
+      <h1>Hi, I am VESPER.</h1>
+      <p>I write code in any language, answer fast and talk with you. On the go too.</p>
+    </div>
+    <button type="button" class="btn btn-amber btn-block" id="setup-1-next">Start</button>
+  </div>
+
+  <div class="step" data-step="2" hidden>
+    <div class="count">2 / 3</div>
+    <div class="stack">
+      <h1>Give me a brain</h1>
+      <p class="muted">Paste a key from an AI service. Free: Google Gemini (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a>) of Groq (<a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com</a>). A Claude key works too. You can add more keys later.</p>
+      <label class="sr-only" for="setup-key">AI key</label>
+      <input class="field mono" id="setup-key" type="password" placeholder="AIza…, gsk_…, sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="hint" id="setup-key-status">The key is stored encrypted on this phone and only goes to that service.</div>
+    </div>
+    <div class="nav-row"><button type="button" class="btn btn-ghost" data-back>Back</button><button type="button" class="btn btn-amber" id="setup-2-next">Connect</button></div>
+  </div>
+
+  <div class="step" data-step="3" hidden>
+    <div class="count">3 / 3</div>
+    <div class="stack">
+      <h1>Secure VESPER</h1>
+      <p class="muted">Choose how you open VESPER. Your chats and key are encrypted with it.</p>
+      <div class="choice-list" role="radiogroup" aria-label="Lock">
+        <button type="button" class="choice" role="radio" data-lock="bio" id="choice-bio">
+          <span class="choice-icon bio-icon" aria-hidden="true"></span>
+          <span class="choice-text"><span class="choice-title">Biometrics</span><span class="choice-sub" id="choice-bio-sub">Face ID or fingerprint, with a PIN as backup</span></span>
+        </button>
+        <button type="button" class="choice" role="radio" data-lock="pin">
+          <span class="choice-icon pin-icon" aria-hidden="true"></span>
+          <span class="choice-text"><span class="choice-title">PIN</span><span class="choice-sub">6 digits only you know</span></span>
+        </button>
+        <button type="button" class="choice" role="radio" data-lock="none">
+          <span class="choice-icon none-icon" aria-hidden="true"></span>
+          <span class="choice-text"><span class="choice-title">No lock</span><span class="choice-sub">Anyone with your phone can open VESPER</span></span>
+        </button>
+      </div>
+    </div>
+    <div class="nav-row"><button type="button" class="btn btn-ghost" data-back>Back</button><button type="button" class="btn btn-amber" id="setup-3-next" disabled>Continue</button></div>
+  </div>
+
+  <div class="step pin-step" data-step="pin" hidden>
+    <div class="center-stack top">
+      <h1 id="setup-pin-title">Choose a PIN</h1>
+      <p class="muted" id="setup-pin-sub">6 digits</p>
+    </div>
+    <div class="pinpad-host" id="setup-pinpad"></div>
+    <div class="nav-row"><button type="button" class="btn btn-ghost" id="setup-pin-back">Back</button><button type="button" class="btn btn-ghost" id="setup-pin-len">Use 4 digits</button></div>
+  </div>
+</section>
+
+<section class="screen lock" id="lock" hidden>
+  <div class="center-stack top">
+    <span class="orb-slot" data-orb="88" id="orb-lock"></span>
+    <div class="wordmark lg">vesper</div>
+    <p class="muted" id="lock-sub">Enter your PIN</p>
+  </div>
+  <div class="pinpad-host" id="lock-pinpad"></div>
+  <div class="lock-actions">
+    <button type="button" class="btn btn-outline" id="lock-bio" hidden><span class="bio-icon small" aria-hidden="true"></span>Unlock with biometrics</button>
+    <button type="button" class="btn btn-ghost small" id="lock-forgot">Forgot your PIN?</button>
+  </div>
+  <div class="sheet-confirm" id="forgot-confirm" hidden>
+    <p>Without the PIN nobody can read your chats, not even me. You can set VESPER up again, but then your key and chats on this phone are erased.</p>
+    <div class="nav-row"><button type="button" class="btn btn-ghost" id="forgot-cancel">Cancel</button><button type="button" class="btn btn-danger" id="forgot-wipe">Erase everything</button></div>
+  </div>
+</section>
+
+<section class="screen chat" id="chat" hidden>
+  <header class="topbar">
+    <button type="button" class="icon-btn" id="btn-menu" aria-label="Chats"><span class="menu-icon" aria-hidden="true"></span></button>
+    <div class="brand"><span class="orb-slot" data-orb="22" id="orb-top"></span><span class="wordmark">vesper</span></div>
+    <div class="state" id="top-state">READY</div>
+    <button type="button" class="icon-btn" id="btn-voice" aria-label="Voice mode"><span class="voice-icon" aria-hidden="true"></span></button>
+    <button type="button" class="icon-btn" id="btn-lock" aria-label="Lock"><span class="lock-icon" aria-hidden="true"></span></button>
+  </header>
+  <div class="hud" id="hud" hidden><span class="hud-line" id="hud-line"></span><span class="hud-bat" id="hud-bat"></span></div>
+
+  <main class="messages" id="messages" aria-live="polite"></main>
+
+  <div class="empty" id="empty">
+    <span class="orb-slot" data-orb="96" id="orb-empty"></span>
+    <h2 id="empty-title">Hi, I am VESPER.</h2>
+    <p class="muted" id="empty-sub">Ask me something, send a photo, video or PDF, or say “Hey Jarvis”.</p>
+    <div class="chips" id="chips">
+      <button type="button" class="chip" data-briefing>My day</button>
+      <button type="button" class="chip">Explain this error message</button>
+      <button type="button" class="chip">Python script that renames screenshots by date</button>
+      <button type="button" class="chip">SQL for monthly revenue per customer</button>
+    </div>
+  </div>
+
+  <footer class="bottom">
+    <div class="control-row" id="control-row" hidden>
+      <div class="ctl-status"><span class="dot on" aria-hidden="true"></span><span id="ctl-text">VESPER is answering</span></div>
+      <button type="button" class="btn btn-ink" id="btn-stop">■ Stop</button>
+    </div>
+    <div class="notice" id="notice" hidden></div>
+    <div class="notice handoff" id="handoff" hidden></div>
+    <div class="quick" id="quick" hidden></div>
+    <div class="tray" id="tray" hidden></div>
+    <form class="composer" id="composer">
+      <label for="input" class="sr-only">Ask VESPER</label>
+      <textarea id="input" rows="1" placeholder="Ask VESPER something" autocomplete="off" enterkeyhint="send"></textarea>
+      <input type="file" id="file-input" accept="image/*,video/*,audio/*,application/pdf,text/*,.docx,.pptx,.xlsx,.zip,.md,.csv,.json,.obj,.stl,.ply,.glb,.gltf" multiple hidden>
+      <input type="file" id="backup-input" accept="application/json" hidden>
+      <button type="button" class="round-btn ghost" id="btn-attach" aria-label="Add photo, video or document"><span class="clip-icon" aria-hidden="true"></span></button>
+      <button type="button" class="round-btn ghost" id="btn-mic" aria-label="Dictate"><span class="mic-icon" aria-hidden="true"></span></button>
+      <button type="submit" class="round-btn amber" id="btn-send" aria-label="Send"><span class="send-icon" aria-hidden="true"></span></button>
+    </form>
+  </footer>
+</section>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Chats" hidden>
+  <div class="drawer-head"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="wordmark">vesper</span></div></div>
+  <button type="button" class="btn btn-amber btn-block" id="btn-new">New chat</button>
+  <label for="chat-search" class="sr-only">Search chats</label>
+  <input class="field chat-search" id="chat-search" type="search" placeholder="Search chats" autocomplete="off">
+  <div class="chat-list" id="chat-list"></div>
+  <div class="drawer-foot">
+    <button type="button" class="nav-item" id="btn-features"><span class="spark-icon" aria-hidden="true"></span>What can VESPER do?</button>
+    <button type="button" class="nav-item" id="btn-lists"><span class="list-icon" aria-hidden="true"></span>Tasks &amp; notes</button>
+    <button type="button" class="nav-item" id="btn-voice-drawer"><span class="voice-icon" aria-hidden="true"></span>Voice mode</button>
+    <button type="button" class="nav-item" id="btn-settings"><span class="gear-icon" aria-hidden="true"></span>Settings</button>
+    <div class="label" id="drawer-model">MODEL —</div>
+  </div>
+</aside>
+
+<section class="screen settings" id="settings" hidden>
+  <header class="topbar">
+    <button type="button" class="btn btn-ghost" id="settings-close">Done</button>
+    <div class="topbar-title">Settings</div>
+    <span class="spacer"></span>
+  </header>
+  <div class="settings-body">
+    <div class="label">YOU</div>
+    <div class="group">
+      <div class="row stack"><div><label for="set-home" class="row-title">Home town</label><div class="row-sub" id="home-sub">For the weather and your daily briefing</div></div><div class="key-line"><input class="field" id="set-home" type="text" placeholder="City or town" maxlength="80"><button type="button" class="btn btn-outline" id="set-home-save">Save</button></div></div>
+      <div class="row"><div><label for="set-device" class="row-title">This device</label><div class="row-sub">How it shows on your PC under “continue”</div></div><input class="field compact" id="set-device" type="text" maxlength="40"></div>
+    </div>
+
+    <div class="label">MEMORY</div>
+    <div class="group">
+      <div class="row stack">
+        <div class="row-sub">What VESPER remembers about you, on all your devices. Say “remember that …” in a chat, or add it here.</div>
+        <div class="key-line"><label for="mem-new" class="sr-only">New memory</label><input class="field" id="mem-new" type="text" maxlength="400" placeholder="E.g. I work as a developer"><button type="button" class="btn btn-outline" id="mem-add">Remember</button></div>
+      </div>
+      <div id="mem-list"></div>
+    </div>
+
+    <div class="label">AI MODELS</div>
+    <div class="group">
+      <div class="row"><label for="set-model" class="row-title">Model</label>
+        <select class="field compact" id="set-model">
+          <option value="auto">Automatic</option>
+        </select>
+      </div>
+      <div class="row stack">
+        <div class="row-title">Add a key</div>
+        <div class="row-sub" id="key-status">—</div>
+        <div class="key-line"><label for="set-key-provider" class="sr-only">Dienst</label><select class="field compact" id="set-key-provider"><option value="">Detect</option><option value="gemini">Gemini (free)</option><option value="groq">Groq (free)</option><option value="openrouter">OpenRouter (free)</option><option value="mistral">Mistral (free)</option><option value="nvidia">NVIDIA (free)</option><option value="sambanova">SambaNova (free)</option><option value="cerebras">Cerebras (free)</option><option value="anthropic">Claude (paid)</option></select></div>
+        <div class="key-line"><label for="set-key" class="sr-only">Key</label><input class="field mono" id="set-key" type="password" placeholder="AIza…, gsk_…, sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn btn-outline" id="set-key-save">Save</button></div>
+      </div>
+      <div id="ai-list"></div>
+      <div class="row"><div><div class="row-title">Web search</div><div class="row-sub">For current questions, with sources. Free with the free models; about $0.01 per search with Claude.</div></div><button type="button" class="toggle" id="set-search" role="switch" aria-checked="false" aria-label="Web search"><span></span></button></div>
+    </div>
+    <p class="fine">Automatic: VESPER picks the best model per task (fast and free for talking, Gemini for photos and documents, the strongest model for code) and switches over by itself when a model is busy or used up. Free services may use what you send to improve their models.</p>
+
+    <div class="label">USAGE THIS MONTH</div>
+    <div class="group">
+      <div class="row"><div><div class="row-title" id="use-total">—</div><div class="row-sub" id="use-detail">—</div></div></div>
+      <div class="row" id="use-meter-row"><div class="meter" id="use-meter"><span></span></div></div>
+      <div class="row"><div><label for="use-limit" class="row-title">Monthly limit ($)</label><div class="row-sub">Warning at 80%, pause at 100%. 0 = no limit.</div></div><input class="field compact num" id="use-limit" type="number" min="0" step="1" inputmode="decimal"></div>
+    </div>
+
+    <div class="label">SYNC</div>
+    <div class="group" id="sync-group">
+      <div class="row"><div><div class="row-title">All devices</div><div class="row-sub" id="sync-status">Not connected</div></div><button type="button" class="btn btn-outline" id="sync-now" hidden>Now</button></div>
+      <div class="row stack" id="sync-account" hidden>
+        <div class="row-sub">Sign in with your VESPER account. On your first device you create the account.</div>
+        <label for="sync-email" class="sr-only">Email address</label>
+        <input class="field" id="sync-email" type="email" placeholder="Email address" autocomplete="email" autocapitalize="off" spellcheck="false">
+        <label for="sync-password" class="sr-only">Password</label>
+        <input class="field" id="sync-password" type="password" placeholder="Password (min. 8 characters)" autocomplete="current-password">
+        <div class="key-line"><button type="button" class="btn btn-amber" id="sync-signin">Sign in</button><button type="button" class="btn btn-outline" id="sync-signup">Create account</button></div>
+        <div class="row-sub" id="sync-account-msg"></div>
+      </div>
+      <div class="row stack" id="sync-pass" hidden>
+        <div class="row-sub" id="sync-pass-intro">Choose a sync password. It encrypts your chats before they leave your phone. Use the same one on all your devices.</div>
+        <label for="sync-passphrase" class="sr-only">Sync password</label>
+        <input class="field" id="sync-passphrase" type="password" placeholder="Sync password" autocomplete="new-password">
+        <button type="button" class="btn btn-amber" id="sync-connect">Connect</button>
+        <div class="row-sub" id="sync-pass-msg"></div>
+      </div>
+      <div class="row" id="sync-out-row" hidden><div class="row-title">Sign out on this phone</div><button type="button" class="btn btn-outline" id="sync-out">Sign out</button></div>
+    </div>
+
+    <div class="label">SECURITY</div>
+    <div class="group">
+      <div class="row"><div><div class="row-title">Slot</div><div class="row-sub" id="lock-status">—</div></div></div>
+      <div class="row" id="row-bio"><div><div class="row-title">Biometrics</div><div class="row-sub" id="bio-status">Face ID or fingerprint</div></div><button type="button" class="toggle" id="set-bio" role="switch" aria-checked="false" aria-label="Biometrics"><span></span></button></div>
+      <div class="row"><div class="row-title">PIN</div><button type="button" class="btn btn-outline" id="set-pin">Change</button></div>
+      <div class="row"><label for="set-autolock" class="row-title">Auto-lock</label>
+        <select class="field compact" id="set-autolock">
+          <option value="0">Immediately</option>
+          <option value="60000">After 1 minute</option>
+          <option value="300000">After 5 minutes</option>
+          <option value="900000">After 15 minutes</option>
+        </select>
+      </div>
+      <div class="row" id="row-nolock"><div class="row-title">Turn off lock</div><button type="button" class="btn btn-outline" id="set-nolock">Turn off</button></div>
+    </div>
+
+    <div class="label">JARVIS</div>
+    <div class="group">
+      <div class="row"><div><div class="row-title">JARVIS mode</div><div class="row-sub">Composed and to the point, with dry humour and a male voice (unless you pick another voice below).</div></div><button type="button" class="toggle" id="set-jarvis" role="switch" aria-checked="true" aria-label="JARVIS mode"><span></span></button></div>
+      <div class="row"><div><div class="row-title">Daily briefing</div><div class="row-sub">The first time you open VESPER on a day: date, weather, reminders and tasks, read aloud.</div></div><div class="key-line"><button type="button" class="btn btn-outline" id="test-brief">Now</button><button type="button" class="toggle" id="set-jbrief" role="switch" aria-checked="true" aria-label="Dagbriefing"><span></span></button></div></div>
+      <div class="row"><div><div class="row-title">Status bar</div><div class="row-sub">At the top of the chat: your next reminder, open tasks and the battery.</div></div><button type="button" class="toggle" id="set-hud" role="switch" aria-checked="true" aria-label="Statusbalk"><span></span></button></div>
+    </div>
+
+    <div class="label">SPEECH</div>
+    <div class="group">
+      <div class="row"><div><div class="row-title">Listen for “Hey Jarvis”</div><div class="row-sub">While VESPER is open: say “Hey Jarvis” and your question. Nothing leaves until VESPER hears its name.</div></div><button type="button" class="toggle" id="set-wake" role="switch" aria-checked="false" aria-label="Listen for Hey Jarvis"><span></span></button></div>
+      <div class="row"><div><div class="row-title">Keep talking</div><div class="row-sub">After “Hey Jarvis” VESPER keeps listening after each answer, until you say “that’s all” or stay quiet.</div></div><button type="button" class="toggle" id="set-follow" role="switch" aria-checked="true" aria-label="Keep talking"><span></span></button></div>
+      <div class="row"><div><div class="row-title">Read replies aloud</div><div class="row-sub">VESPER starts after the first sentence.</div></div><button type="button" class="toggle" id="set-speak" role="switch" aria-checked="false" aria-label="Read replies aloud"><span></span></button></div>
+      <div class="row stack">
+        <div><div class="row-title">Voice</div><div class="row-sub">Reads the replies aloud</div></div>
+        <div class="key-line"><label for="set-voice-en" class="sr-only">Voice</label><select class="field" id="set-voice-en"></select><button type="button" class="btn btn-outline" id="test-en">Test</button></div>
+      </div>
+      <div class="row-sub voice-hint" id="voice-hint">Tip: for Google speech you can download more voices via Settings › System › Languages › Text-to-speech › Google › Install voice data.</div>
+    </div>
+
+    <div class="label">NATURAL VOICES (AZURE)</div>
+    <div class="group" id="azure-group">
+      <div class="row stack">
+        <div class="row-sub" id="azure-status"></div>
+        <label for="azure-key" class="sr-only">Azure Speech key</label>
+        <input class="field mono" id="azure-key" type="password" placeholder="Azure Speech key" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="key-line"><label for="azure-region" class="sr-only">Region</label><input class="field" id="azure-region" type="text" placeholder="westeurope" autocapitalize="off" spellcheck="false"><button type="button" class="btn btn-amber" id="azure-connect">Connect</button></div>
+        <div class="row-sub">Free: create a “Speech” resource on portal.azure.com (tier F0, 500,000 characters a month), and copy Key 1 and the region from “Keys and Endpoint”. The key stays encrypted on this phone.</div>
+        <button type="button" class="btn btn-outline" id="azure-remove" hidden>Remove Azure key</button>
+      </div>
+    </div>
+
+    <div class="label">GITHUB &amp; GOOGLE DRIVE</div>
+    <div class="group">
+      <div class="row stack">
+        <div class="row-sub" id="gh-status"></div>
+        <div class="row-sub">Send VESPER a GitHub or Drive link and it studies it. Public repos work without a token. For your private repos: on github.com/settings/personal-access-tokens create a fine-grained token with “Contents: Read-only”. The token stays encrypted on this phone and only goes to GitHub. Drive files: share with “Anyone with the link”.</div>
+        <label for="gh-token" class="sr-only">GitHub token</label>
+        <div class="key-line"><input class="field mono" id="gh-token" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn btn-amber" id="gh-save">Save</button></div>
+        <button type="button" class="btn btn-outline" id="gh-remove" hidden>Remove token</button>
+      </div>
+    </div>
+
+    <div class="label">PRONUNCIATION</div>
+
+    <div class="label">BACKUP</div>
+    <div class="group">
+      <div class="row stack">
+        <div class="row-sub">Chats, memory and usage in one file. With a password it is encrypted.</div>
+        <label for="backup-pass" class="sr-only">Backup password</label>
+        <input class="field" id="backup-pass" type="password" placeholder="Password (optional)" autocomplete="new-password">
+        <div class="key-line"><button type="button" class="btn btn-amber" id="backup-make">Save backup</button><button type="button" class="btn btn-outline" id="backup-restore">Restore</button></div>
+        <div class="row-sub" id="backup-msg"></div>
+      </div>
+      <div class="row"><div class="row-title">Export this chat</div><button type="button" class="btn btn-outline" id="export-chat">Export</button></div>
+      <div class="row"><div><div class="row-title">Version</div><div class="row-sub" id="version-line">—</div></div></div>
+    </div>
+
+    <div class="label">PRIVACY</div>
+    <div class="group">
+      <div class="row"><div><div class="row-title">Erase everything</div><div class="row-sub" id="chat-count">Key and chats on this phone</div></div>
+        <div class="confirm-wrap"><button type="button" class="btn btn-outline" id="wipe">Erase</button><button type="button" class="btn btn-danger" id="wipe-confirm" hidden>Yes, erase all</button></div>
+      </div>
+    </div>
+    <p class="fine">Everything VESPER stores is encrypted on this phone. Your messages go straight to the chosen AI model and nowhere else.</p>
+  </div>
+</section>
+
+<section class="screen lists" id="features" hidden>
+  <header class="topbar">
+    <button type="button" class="btn btn-ghost" id="features-close">Done</button>
+    <div class="topbar-title">What can VESPER do?</div>
+    <span class="spacer"></span>
+  </header>
+  <div class="feat-wrap">
+    <p class="feat-desc">Tap an example to put it in your message. Just ask in your own words: VESPER picks the right feature itself.</p>
+    <div id="features-body"></div>
+  </div>
+</section>
+<section class="screen lists" id="lists" hidden>
+  <header class="topbar">
+    <button type="button" class="btn btn-ghost" id="lists-close">Done</button>
+    <div class="topbar-title">Tasks &amp; notes</div>
+    <span class="spacer"></span>
+  </header>
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab" role="tab" data-tab="task" aria-selected="true">Tasks</button>
+    <button type="button" class="tab" role="tab" data-tab="note" aria-selected="false">Notes</button>
+    <button type="button" class="tab" role="tab" data-tab="rem" aria-selected="false">Reminders</button>
+    <button type="button" class="tab" role="tab" data-tab="skill" aria-selected="false">Skills</button>
+  </div>
+  <form class="list-add" id="list-add">
+    <label for="list-text" class="sr-only">New</label>
+    <input class="field" id="list-text" type="text" maxlength="500" autocomplete="off">
+    <input class="field when" id="list-when" type="datetime-local" hidden>
+    <button type="submit" class="btn btn-amber">Add</button>
+  </form>
+  <div class="list-body" id="list-body"></div>
+  <p class="fine list-hint" id="list-hint"></p>
+</section>
+
+<section class="screen voice" id="voice" hidden>
+  <header class="voice-top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span class="wordmark">vesper</span></div>
+    <div class="label">TAP THE ORB TO TALK</div>
+  </header>
+  <div class="voice-main">
+    <button type="button" class="voice-orb" id="voice-orb" aria-label="Talk or stop"><span class="orb-slot" data-orb="200" id="orb-voice"></span></button>
+    <div class="voice-state idle" id="voice-state">READY</div>
+    <div class="voice-you" id="voice-you">Tap the orb and talk.</div>
+    <div class="voice-reply" id="voice-reply" aria-live="polite">How can I help you?</div>
+  </div>
+  <div class="voice-actions">
+    <button type="button" class="btn btn-ghost" id="voice-close">Back</button>
+    <button type="button" class="btn btn-outline" id="voice-stop">■ Stop</button>
+    <button type="button" class="btn btn-amber" id="voice-talk">Talk</button>
+  </div>
+</section>
+
+<section class="screen pinchange" id="pinchange" hidden>
+  <div class="center-stack top">
+    <h1 id="pc-title">New PIN</h1>
+    <p class="muted" id="pc-sub">6 digits</p>
+  </div>
+  <div class="pinpad-host" id="pc-pinpad"></div>
+  <div class="nav-row"><button type="button" class="btn btn-ghost" id="pc-cancel">Cancel</button><button type="button" class="btn btn-ghost" id="pc-len">Use 4 digits</button></div>
+</section>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script defer src="native.js"></script>
+<script defer src="orb.js"></script>
+<script defer src="markdown.js"></script>
+<script defer src="providers.js"></script>
+<script defer src="jarvis.js"></script>
+<script defer src="brain.js"></script>
+<script defer src="sources.js"></script>
+<script defer src="blueprint.js"></script>
+<script defer src="records.js"></script>
+<script defer src="backup.js"></script>
+<script defer src="luacheck.js"></script>
+<script defer src="modguides.js"></script>
+<script defer src="voice.js"></script>
+<script defer src="tools.js"></script>
+<script defer src="visuals.js"></script>
+<script defer src="features.js"></script>
+<script defer src="model3d.js"></script>
+<script defer src="viewer.js"></script>
+<script defer src="vault.js"></script>
+<script defer src="audio.js"></script>
+<script defer src="media.js"></script>
+<script defer src="wake.js"></script>
+<script defer src="sync.js"></script>
+<div class="reader" id="reader" hidden></div>
+<script defer src="app.js"></script>
+</body>
+</html>
