@@ -38,7 +38,7 @@
     <div class="count">2 / 3</div>
     <div class="stack">
       <h1>Give me a brain</h1>
-      <p class="muted">Paste a key from an AI service. Free: Google Gemini (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a>) of Groq (<a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com</a>). A Claude key works too. You can add more keys later.</p>
+      <p class="muted">Paste a key from an AI service. Free: Google Gemini (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a>) or Groq (<a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com</a>). A Claude key works too. You can add more keys later.</p>
       <label class="sr-only" for="setup-key">AI key</label>
       <input class="field mono" id="setup-key" type="password" placeholder="AIza…, gsk_…, sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false">
       <div class="hint" id="setup-key-status">The key is stored encrypted on this phone and only goes to that service.</div>
@@ -189,7 +189,7 @@
       <div class="row stack">
         <div class="row-title">Add a key</div>
         <div class="row-sub" id="key-status">—</div>
-        <div class="key-line"><label for="set-key-provider" class="sr-only">Dienst</label><select class="field compact" id="set-key-provider"><option value="">Detect</option><option value="gemini">Gemini (free)</option><option value="groq">Groq (free)</option><option value="openrouter">OpenRouter (free)</option><option value="mistral">Mistral (free)</option><option value="nvidia">NVIDIA (free)</option><option value="sambanova">SambaNova (free)</option><option value="cerebras">Cerebras (free)</option><option value="anthropic">Claude (paid)</option></select></div>
+        <div class="key-line"><label for="set-key-provider" class="sr-only">Service</label><select class="field compact" id="set-key-provider"><option value="">Detect</option><option value="gemini">Gemini (free)</option><option value="groq">Groq (free)</option><option value="openrouter">OpenRouter (free)</option><option value="mistral">Mistral (free)</option><option value="nvidia">NVIDIA (free)</option><option value="sambanova">SambaNova (free)</option><option value="cerebras">Cerebras (free)</option><option value="anthropic">Claude (paid)</option></select></div>
         <div class="key-line"><label for="set-key" class="sr-only">Key</label><input class="field mono" id="set-key" type="password" placeholder="AIza…, gsk_…, sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn btn-outline" id="set-key-save">Save</button></div>
       </div>
       <div id="ai-list"></div>
@@ -228,7 +228,7 @@
 
     <div class="label">SECURITY</div>
     <div class="group">
-      <div class="row"><div><div class="row-title">Slot</div><div class="row-sub" id="lock-status">—</div></div></div>
+      <div class="row"><div><div class="row-title">Lock</div><div class="row-sub" id="lock-status">—</div></div></div>
       <div class="row" id="row-bio"><div><div class="row-title">Biometrics</div><div class="row-sub" id="bio-status">Face ID or fingerprint</div></div><button type="button" class="toggle" id="set-bio" role="switch" aria-checked="false" aria-label="Biometrics"><span></span></button></div>
       <div class="row"><div class="row-title">PIN</div><button type="button" class="btn btn-outline" id="set-pin">Change</button></div>
       <div class="row"><label for="set-autolock" class="row-title">Auto-lock</label>
@@ -245,8 +245,8 @@
     <div class="label">BUTLER</div>
     <div class="group">
       <div class="row"><div><div class="row-title">Butler mode</div><div class="row-sub">Composed and to the point, with dry humour and a male voice (unless you pick another voice below).</div></div><button type="button" class="toggle" id="set-jarvis" role="switch" aria-checked="true" aria-label="Butler mode"><span></span></button></div>
-      <div class="row"><div><div class="row-title">Daily briefing</div><div class="row-sub">The first time you open VESPER on a day: date, weather, reminders and tasks, read aloud.</div></div><div class="key-line"><button type="button" class="btn btn-outline" id="test-brief">Now</button><button type="button" class="toggle" id="set-jbrief" role="switch" aria-checked="true" aria-label="Dagbriefing"><span></span></button></div></div>
-      <div class="row"><div><div class="row-title">Status bar</div><div class="row-sub">At the top of the chat: your next reminder, open tasks and the battery.</div></div><button type="button" class="toggle" id="set-hud" role="switch" aria-checked="true" aria-label="Statusbalk"><span></span></button></div>
+      <div class="row"><div><div class="row-title">Daily briefing</div><div class="row-sub">The first time you open VESPER on a day: date, weather, reminders and tasks, read aloud.</div></div><div class="key-line"><button type="button" class="btn btn-outline" id="test-brief">Now</button><button type="button" class="toggle" id="set-jbrief" role="switch" aria-checked="true" aria-label="Daily briefing"><span></span></button></div></div>
+      <div class="row"><div><div class="row-title">Status bar</div><div class="row-sub">At the top of the chat: your next reminder, open tasks and the battery.</div></div><button type="button" class="toggle" id="set-hud" role="switch" aria-checked="true" aria-label="Status bar"><span></span></button></div>
     </div>
 
     <div class="label">SPEECH</div>
